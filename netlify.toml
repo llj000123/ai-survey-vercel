@@ -1,0 +1,26 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+  command = "npm install --omit=dev"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"
+  included_files = ["admin/**", "lib/**", "public/**", "server.js", "functions/**", "vendor/**"]
+
+[[redirects]]
+  from = "/survey"
+  to = "/survey.html"
+  status = 200
+
+[[redirects]]
+  from = "/privacy"
+  to = "/privacy.html"
+  status = 200
+
+[[redirects]]
+  from = "/done"
+  to = "/done.html"
+  status = 200
