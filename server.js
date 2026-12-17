@@ -30,7 +30,7 @@ const ADMIN_PATH = require('./lib/admin-path.js').path;
 const TIMING = require('./lib/timing.js');
 const QUALITY = require('./lib/quality.js');
 
-const ROOT = __dirname;
+const ROOT = process.env.AI_SURVEY_ROOT || (fs.existsSync(path.join(__dirname, 'admin', 'admin.html')) ? __dirname : process.cwd());
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
 const PORT = Number(process.env.PORT) || 3000;
