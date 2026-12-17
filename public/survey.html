@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>填写问卷 · AI使用与实际需求调查平台</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner" style="max-width:780px">
+      <a class="brand" href="/"><span class="brand-mark">AI</span>AI使用与实际需求调查</a>
+      <div class="topbar-actions">
+        <span class="small muted" id="draft-status">匿名填写</span>
+        <button type="button" class="bigfont-btn" id="btn-bigfont" aria-pressed="false" title="切换更大的字体，方便阅读">大字体</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="survey-shell" id="survey-shell">
+    <div class="survey-head">
+      <div class="progress-row">
+        <span id="progress-text">正在加载问卷…</span>
+        <span style="display:flex;align-items:center;gap:8px">
+          <button type="button" class="btn btn-sm btn-ghost" id="btn-review" title="查看已填写的题目，点击可跳转修改">检查 / 修改答案</button>
+          <span id="progress-pct">0%</span>
+        </span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+
+    <div id="q-root">
+      <div class="card q-card"><div class="empty-state">正在加载问卷，请稍候…</div></div>
+    </div>
+
+    <div id="error-area"></div>
+  </main>
+
+  <div class="nav-bar">
+    <div class="nav-inner">
+      <button type="button" class="btn" id="btn-prev">上一题</button>
+      <span class="nav-tip" id="nav-tip"></span>
+      <button type="button" class="btn btn-primary" id="btn-next">下一题</button>
+    </div>
+  </div>
+
+  <div id="review-root"></div>
+
+  <!-- 防机器人蜜罐字段：正常用户不可见也不会填写 -->
+  <div style="position:absolute;left:-9999px;top:-9999px" aria-hidden="true">
+    <label>请勿填写此项 <input type="text" id="hp-website" name="website" tabindex="-1" autocomplete="off"></label>
+  </div>
+
+  <script src="/js/schema.js"></script>
+  <script src="/js/logic.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/survey.js"></script>
+</body>
+</html>

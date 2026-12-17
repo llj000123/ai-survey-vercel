@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>管理后台 · AI使用与实际需求调查平台</title>
+  <meta name="admin-base" content="__ADMIN_BASE__">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap-wide topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark">AI</span>AI使用与实际需求调查平台</a>
+      <nav class="topnav">
+        <a href="__ADMIN_BASE__" class="active">管理后台</a>
+        <a href="__ADMIN_BASE__/viz">数据可视化</a>
+        <a href="__ADMIN_BASE__/export">数据导出</a>
+        <a href="/survey" target="_blank" rel="noopener">问卷页</a>
+        <button type="button" class="btn btn-sm hidden" id="btn-logout" style="margin-left:6px">退出登录</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap-wide admin-main">
+    <!-- 登录视图 -->
+    <section id="login-view" class="login-wrap hidden">
+      <div class="card">
+        <h2 style="font-size:19px">管理员登录</h2>
+        <p class="small muted">仅管理员可查看统计与答卷数据，普通受访者无法访问。</p>
+        <div id="login-alert"></div>
+        <form id="login-form" autocomplete="off">
+          <label class="field" for="login-password">管理员密码</label>
+          <input type="password" id="login-password" placeholder="请输入管理员密码" required autocomplete="current-password">
+          <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px">
+            <a class="btn" href="/">返回首页</a>
+            <button type="submit" class="btn btn-primary" id="login-btn">登录</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 后台视图 -->
+    <section id="app-view" class="hidden">
+      <div class="admin-head">
+        <h1>数据总览</h1>
+        <span class="small muted" id="updated-at"></span>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="section-title">答卷质量分析 <span class="tag">六态质量提示：只标记、不影响统计口径</span></div>
+      <div class="card" id="quality-analysis"><div class="empty-state">加载中…</div></div>
+
+      <div class="section-title">填写漏斗与分支（第一阶段 A/B） <span class="tag">匿名会话级统计</span></div>
+      <div class="card" id="funnel-analysis"><div class="empty-state">加载中…</div></div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0">筛选条件 <span class="tag">统计、图表、导出都会跟随筛选变化</span></div>
+        <div id="filters"></div>
+      </div>
+
+      <div class="section-title">核心分布 <span class="tag">仅统计正式有效答卷（自动排除测试数据与无效数据），悬停可查看样本量</span></div>
+      <div class="grid-2" id="dist-grid"></div>
+
+      <div class="card" style="margin-top:16px">
+        <details>
+          <summary style="cursor:pointer;font-weight:600">查看全部题目分布（第1—33题）</summary>
+          <div id="all-dists" style="margin-top:12px"></div>
+        </details>
+      </div>
+
+      <div class="section-title">交叉分析 <span class="tag">行变量 × 列变量</span></div>
+      <div class="card">
+        <div class="toolbar" style="margin-bottom:12px">
+          <div style="min-width:220px"><label class="field" for="cross-row">行变量</label><select id="cross-row"></select></div>
+          <div style="min-width:220px"><label class="field" for="cross-col">列变量</label><select id="cross-col"></select></div>
+          <div style="flex:1"></div>
+          <button type="button" class="btn btn-sm" id="cross-run">重新计算</button>
+        </div>
+        <div class="table-scroll" id="cross-result"><div class="empty-state">加载中…</div></div>
+      </div>
+
+      <div class="section-title">答卷明细 <span class="tag" id="resp-count"></span> <span class="tag">默认显示正式数据，可在筛选条件中切换“数据类型”查看测试/无效数据</span></div>
+      <div class="card">
+        <div class="toolbar" style="margin-bottom:12px">
+          <input type="search" id="resp-search" placeholder="按答卷编号搜索" style="max-width:240px">
+          <button type="button" class="btn btn-sm" id="resp-search-btn">搜索</button>
+          <div class="spacer"></div>
+          <button type="button" class="btn btn-sm btn-danger" id="btn-clear-invalid">删除测试/无效数据</button>
+        </div>
+        <div class="table-scroll" id="resp-table"><div class="empty-state">加载中…</div></div>
+        <div class="pager">
+          <span class="small muted" id="resp-page-info"></span>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn btn-sm" id="resp-prev">上一页</button>
+            <button type="button" class="btn btn-sm" id="resp-next">下一页</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">后续参与意愿登记（独立存储，不与答卷关联）</div>
+      <div class="card" style="max-width:760px">
+        <p class="small muted">受访者在提交成功页自愿登记的联系方式（仅用于邀约内测/访谈）。与答卷数据完全分离，无法反查任何答案；保留 12 个月，可单条删除。仅管理员可查看。</p>
+        <div style="margin-top:8px"><button type="button" class="btn btn-sm" id="optins-load">加载意愿登记列表</button></div>
+        <div id="optins-box" style="margin-top:10px"></div>
+      </div>
+
+      <div class="section-title">数据备份与恢复</div>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-size:15px">备份</h3>
+          <p class="small muted">下载包含全部答卷的 JSON 备份文件到本地；也可以在服务器数据目录生成一份快照。</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn btn-sm" href="/api/admin/backup">下载完整备份（JSON）</a>
+            <button type="button" class="btn btn-sm" id="btn-server-backup">在服务器生成备份快照</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:15px">恢复</h3>
+          <p class="small muted">选择之前下载的备份 JSON 文件。恢复按答卷编号去重合并，不会覆盖已有答卷。</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <input type="file" id="restore-file" accept="application/json,.json" style="max-width:260px">
+            <button type="button" class="btn btn-sm" id="btn-restore">恢复备份</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">填写计时与质量预警</div>
+      <div class="card" style="max-width:760px">
+        <p class="small muted">问卷页面不向受访者显示任何计时信息；系统在后台记录每份答卷的开始答题时间、总填写时长（以服务器时间为准）与有效活跃时长，并按以下阈值给出质量标记。时间异常<strong>只标记、不自动判无效</strong>，也不影响正式统计口径；阈值可按真实样本逐步校准。</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 16px;margin-top:8px">
+          <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="tc-enabled"> 启用时间质量标记（关闭后仍记录原始计时）</label>
+          <div><label class="field" for="tc-base">基础时长（秒）</label><input type="number" id="tc-base" min="5" max="3600"></div>
+          <div><label class="field" for="tc-per">每题预期时长（秒）</label><input type="number" id="tc-per" min="0" max="600"></div>
+          <div><label class="field" for="tc-factor">偏短系数（×预期）</label><input type="number" id="tc-factor" min="0.01" max="1" step="0.05"></div>
+          <div><label class="field" for="tc-long">偏长阈值（分钟）</label><input type="number" id="tc-long" min="1" max="10080"></div>
+          <div><label class="field" for="tc-ratio">最低活跃占比</label><input type="number" id="tc-ratio" min="0" max="1" step="0.05"></div>
+          <div><label class="field" for="tc-maxh">超过多少小时转人工复核</label><input type="number" id="tc-maxh" min="1" max="720"></div>
+        </div>
+        <div class="small muted" id="tc-hint" style="margin-top:8px"></div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary btn-sm" id="tc-save">保存计时阈值</button>
+          <button type="button" class="btn btn-sm" id="tc-recompute">重算计时标记</button>
+        </div>
+      </div>
+
+      <div class="section-title">修改管理员密码</div>
+      <div class="card" style="max-width:560px">
+        <form id="pwd-form" autocomplete="off">
+          <label class="field" for="pwd-old">当前密码</label>
+          <input type="password" id="pwd-old" required autocomplete="current-password">
+          <div style="height:10px"></div>
+          <label class="field" for="pwd-new">新密码（至少8位）</label>
+          <input type="password" id="pwd-new" required minlength="8" autocomplete="new-password">
+          <div style="height:10px"></div>
+          <label class="field" for="pwd-new2">确认新密码</label>
+          <input type="password" id="pwd-new2" required minlength="8" autocomplete="new-password">
+          <div style="margin-top:14px;display:flex;justify-content:flex-end">
+            <button type="submit" class="btn btn-primary btn-sm">保存新密码</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal-root"></div>
+
+  <script src="/js/schema.js"></script>
+  <script src="/js/logic.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/filters.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

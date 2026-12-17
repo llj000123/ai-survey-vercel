@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>数据可视化 · AI使用与实际需求调查平台</title>
+  <meta name="admin-base" content="__ADMIN_BASE__">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap-wide topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark">AI</span>AI使用与实际需求调查平台</a>
+      <nav class="topnav">
+        <a href="__ADMIN_BASE__">管理后台</a>
+        <a href="__ADMIN_BASE__/viz" class="active">数据可视化</a>
+        <a href="__ADMIN_BASE__/export">数据导出</a>
+        <a href="/survey" target="_blank" rel="noopener">问卷页</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap-wide admin-main">
+    <div class="admin-head">
+      <h1>数据可视化</h1>
+      <span class="small muted" id="viz-updated"></span>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="toolbar" style="margin-bottom:12px">
+        <span class="small" style="font-weight:600">时间范围：</span>
+        <button type="button" class="btn btn-sm" data-range="all">全部时间</button>
+        <button type="button" class="btn btn-sm" data-range="7">近7天</button>
+        <button type="button" class="btn btn-sm" data-range="30">近30天</button>
+        <span class="small muted" id="range-tip"></span>
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-sm" id="btn-refresh">刷新数据</button>
+      </div>
+      <div id="filters"></div>
+      <div class="small muted" style="margin-top:10px">图表数据全部来自真实有效答卷；样本量低于 <span id="threshold-text">30</span> 份的群体标注“样本较少”，请谨慎解读。无数据时显示空状态，不会生成任何模拟数据。</div>
+    </div>
+
+    <div id="viz-alert"></div>
+    <div class="chart-grid" id="chart-grid"></div>
+  </main>
+
+  <script src="/js/schema.js"></script>
+  <script src="/js/logic.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/filters.js"></script>
+  <script src="/vendor/echarts.min.js"></script>
+  <script src="/js/viz.js"></script>
+</body>
+</html>

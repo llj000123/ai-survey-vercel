@@ -1,0 +1,7 @@
+# 运行数据（答卷、管理员哈希、会话密钥、备份）——不要提交到公开仓库
+data/
+!data/.gitkeep
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

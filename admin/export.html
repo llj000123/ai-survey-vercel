@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>数据导出 · AI使用与实际需求调查平台</title>
+  <meta name="admin-base" content="__ADMIN_BASE__">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap-wide topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark">AI</span>AI使用与实际需求调查平台</a>
+      <nav class="topnav">
+        <a href="__ADMIN_BASE__">管理后台</a>
+        <a href="__ADMIN_BASE__/viz">数据可视化</a>
+        <a href="__ADMIN_BASE__/export" class="active">数据导出</a>
+        <a href="/survey" target="_blank" rel="noopener">问卷页</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap-wide admin-main">
+    <div class="admin-head">
+      <h1>数据导出</h1>
+      <span class="small muted" id="export-updated"></span>
+    </div>
+
+    <div class="card">
+      <div class="section-title" style="margin-top:0">筛选条件 <span class="tag">用于“导出筛选后的数据”和“统计汇总表”</span></div>
+      <div id="filters"></div>
+    </div>
+
+    <div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-top:14px" id="export-kpis"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="font-size:15px">原始数据导出</h3>
+        <p class="small muted">每份答卷一行，包含全部题目答案。多选题以“；”分隔，不适用显示“不适用”，未填写显示“未填写”，未使用AI等主动选择原样保留。</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button type="button" class="btn btn-primary" id="btn-all-csv">导出全部正式数据（CSV）</button>
+          <button type="button" class="btn" id="btn-filter-csv">导出筛选后数据（CSV）</button>
+          <button type="button" class="btn" id="btn-filter-xlsx">导出筛选后数据（Excel .xlsx）</button>
+          <button type="button" class="btn" id="btn-all-xlsx">导出全部正式数据（Excel .xlsx）</button>
+        </div>
+        <div class="small muted" style="margin-top:10px">默认导出自动排除测试数据与无效数据；CSV 带 UTF-8 BOM，用 Excel / WPS 直接打开中文不乱码。</div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+          <div class="small" style="font-weight:600;margin-bottom:6px">测试数据单独导出（仅管理员）</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-sm" id="btn-test-csv">导出测试数据（CSV）</button>
+            <button type="button" class="btn btn-sm" id="btn-test-xlsx">导出测试数据（Excel .xlsx）</button>
+          </div>
+          <div class="small muted" style="margin-top:6px">仅导出数据类型为“测试数据”的答卷；也可在筛选条件中选择“数据类型=测试数据”后导出筛选后数据。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:15px">统计汇总表</h3>
+        <p class="small muted">包含样本概览、34 题逐题分布、付费洞察、免费/付费方式、不同年龄与身份群体的AI使用情况、不同群体需求分布，可直接用于写报告。</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button type="button" class="btn btn-primary" id="btn-summary-xlsx">导出统计汇总表（Excel .xlsx）</button>
+          <button type="button" class="btn" id="btn-summary-csv">导出统计汇总表（CSV）</button>
+          <a class="btn" href="__ADMIN_BASE__/viz">前往数据可视化页下载图表图片（PNG）</a>
+        </div>
+        <div class="small muted" style="margin-top:10px">汇总表按当前筛选条件计算，统计口径固定为正式数据，自动排除测试数据与无效数据。</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3 style="font-size:15px">导出字段说明</h3>
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr><th>字段</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>答卷编号</td><td>每份问卷的唯一编号（R+日期+随机码）</td></tr>
+            <tr><td>问卷版本</td><td>当前为 v1.2（兼容 v1.0 / v1.1 历史答卷），按版本区分解析，旧版答卷字段不映射到新版</td></tr>
+            <tr><td>提交时间（北京时间）</td><td>服务器接收提交的时间</td></tr>
+            <tr><td>是否有效</td><td>提交时后端校验是否通过（无效数据不纳入统计）</td></tr>
+            <tr><td>数据类型</td><td>正式数据 / 测试数据 / 无效数据；列表默认仅显示正式数据，可切换筛选查看测试数据</td></tr>
+            <tr><td>是否纳入正式统计</td><td>正式数据为“是”；测试数据与无效数据为“否”</td></tr>
+            <tr><td>备注</td><td>管理员将答卷标记为测试数据时填写的备注（恢复为正式数据后清空）</td></tr>
+            <tr><td>开始答题时间（北京时间）</td><td>受访者进入问卷答题页的时间（隐藏式计时，受访者不可见）</td></tr>
+            <tr><td>总填写时长（秒）</td><td>以服务器时间为准：提交时间 − 开始答题时间</td></tr>
+            <tr><td>有效活跃时长（秒）</td><td>页面可见且有操作的时间累计，由后端合理限制（不超过总时长）</td></tr>
+            <tr><td>时间质量标记</td><td>正常 / 时间偏短 / 时间偏长 / 计时不完整 / 待复核（只标记，不影响统计口径）</td></tr>
+            <tr><td>时间异常说明</td><td>触发异常标记时的具体原因说明</td></tr>
+            <tr><td>受访者年龄 / 身份</td><td>对应第1题、第2题</td></tr>
+            <tr><td>是否未成年人 / 监护人知情同意</td><td>未满18周岁需监护人同意后方可提交</td></tr>
+            <tr><td>各题答案（Q1—Q33，按 qid 稳定对应）</td><td>包含AI工具认知、工具使用、频率、用途、使用方式、付费情况、付费金额、需求选择、价格接受度等全部题目；矩阵题按“项目：选择”输出</td></tr>
+            <tr><td>作答状态说明</td><td>列出该答卷中“不适用”的题号（逻辑跳转未展示）与“未填写”的题号</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="alert info" style="margin-top:12px">安全说明：导出内容仅包含答卷数据，绝不包含管理员密码、会话密钥、数据库凭证或受访者身份信息。</div>
+    </div>
+  </main>
+
+  <script src="/js/schema.js"></script>
+  <script src="/js/logic.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/filters.js"></script>
+  <script src="/js/export.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "cleanUrls": true,
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 10,
+      "includeFiles": "{admin,lib,public}/**"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/index" },
+    { "source": "/manage-9qk4x2m7", "destination": "/api/index" },
+    { "source": "/manage-9qk4x2m7/:path*", "destination": "/api/index" },
+    { "source": "/js/schema.js", "destination": "/api/index" },
+    { "source": "/js/logic.js", "destination": "/api/index" }
+  ]
+}

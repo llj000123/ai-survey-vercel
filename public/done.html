@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>提交成功 · AI使用与实际需求调查平台</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark">AI</span>AI使用与实际需求调查平台</a>
+    </div>
+  </header>
+
+  <main class="done-wrap">
+    <div class="done-icon" aria-hidden="true">✓</div>
+    <h1>感谢参与本次调查</h1>
+    <p style="font-size:16px;color:var(--ink-2)">您的回答已经成功提交。</p>
+    <p class="muted small">我们不会向受访者展示其他人的任何数据，所有答卷仅用于汇总统计分析。</p>
+    <div id="ref"></div>
+
+    <div class="card" style="max-width:520px;margin:26px auto 0;text-align:left" id="optin-card">
+      <h3 style="font-size:16px;margin:0 0 6px">后续参与意愿（完全自愿，选填）</h3>
+      <p class="small muted" style="margin:0 0 10px">如果你愿意参加后续的 AI 服务内测或接受一次简短访谈，可以自愿留下联系方式（如邮箱 / 微信号 / QQ 号）。</p>
+      <ul class="point-list small" style="margin:0 0 12px">
+        <li>联系方式<b>单独保存</b>，与你的匿名答卷答案互不关联，我们无法通过联系方式反查你的答案。</li>
+        <li>仅用于邀约内测 / 访谈，不会用于营销推送，也不会提供给无关第三方。</li>
+        <li>保留 <b>12 个月</b>，到期删除；你可随时在<a href="/privacy" target="_blank" rel="noopener">隐私政策页</a>了解删除方式。</li>
+      </ul>
+      <label class="field" for="optin-contact">联系方式</label>
+      <input type="text" id="optin-contact" maxlength="120" placeholder="例如：邮箱 / 微信号 / QQ 号（选填）">
+      <label style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:13.5px">
+        <input type="checkbox" id="optin-agree">
+        <span>我已阅读并同意以上用途说明，愿意被联系</span>
+      </label>
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+        <button type="button" class="btn btn-primary btn-sm" id="optin-btn">登记参与意愿</button>
+        <span class="small muted" id="optin-msg"></span>
+      </div>
+    </div>
+
+    <div style="margin-top:26px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <a class="btn" href="/">返回首页</a>
+      <a class="btn btn-primary" href="/survey" id="again-link">再填一份</a>
+    </div>
+    <p class="muted small" style="margin-top:22px">如果您的家人或朋友也愿意参与，欢迎分享本问卷链接。</p>
+  </main>
+
+  <footer class="site-footer">AI使用与实际需求调查平台 · 匿名调查</footer>
+  <script src="/js/common.js"></script>
+  <script src="/js/done.js"></script>
+  <script src="/js/optin.js"></script>
+</body>
+</html>

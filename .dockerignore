@@ -1,0 +1,6 @@
+data/
+node_modules/
+tests/
+docs/
+.e2e-tmp/
+*.log
