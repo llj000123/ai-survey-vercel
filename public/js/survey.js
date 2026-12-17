@@ -256,7 +256,7 @@
       </div>`;
   }
 
-  function renderPage() {
+  function renderPage(opts = {}) {
     computePages();
     if (state.currentPageIdx >= pages.length) state.currentPageIdx = pages.length - 1;
     if (state.currentPageIdx < 0) state.currentPageIdx = 0;
@@ -279,7 +279,7 @@
     applyFontMode();
     updateProgress();
     errorArea.innerHTML = '';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function bindPageEvents(page) {
@@ -317,8 +317,10 @@
             // 逻辑会因第1题(未成年/大字体)、第2题(身份分支)、第7题(从未使用)、第15题 q14(是否展示第17题 q16)变化
             if (q.id === 'q1' || q.id === 'q2' || q.id === 'q7' || q.id === 'q14') {
               const keepQid = q.id;
-              renderPage();
+              const keepY = window.scrollY;
+              renderPage({ keepScroll: true });
               state.currentQid = keepQid;
+              window.scrollTo({ top: keepY, behavior: 'auto' });
             } else {
               refreshOptionsInPage(q);
               updatePageCounter();
