@@ -53,7 +53,16 @@ function setStore(s) { store = s; }
 const auth = new Auth(DATA_DIR, (USE_BLOBS || USE_WB || USE_PG) ? {
   remote: {
     getAdmin: () => store.getSetting('admin'),
-    setAdmin: (cfg) => store.setSetting('admin', cfg)
+    setAdmin: (cfg) => store.setSetting('admin', cfg),
+    getSecret: async () => {
+      if (typeof store.getSetting !== 'function') return null;
+      const cfg = await store.getSetting('sessionSecret').catch(() => null);
+      return cfg && cfg.secret ? cfg.secret : null;
+    },
+    setSecret: async (secret) => {
+      if (typeof store.setSetting !== 'function') return;
+      await store.setSetting('sessionSecret', { secret, createdAt: new Date().toISOString() });
+    }
   }
 } : {});
 const limiter = new RateLimiter();
