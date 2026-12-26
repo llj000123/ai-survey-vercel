@@ -23,6 +23,7 @@ const LOGIC = require('./lib/logic.js');
 const { Store } = require('./lib/store.js');
 const { PgStore } = require('./lib/store-pg.js');
 const { WorkbuddyCloudStore } = require('./lib/store-workbuddy.js');
+const { NetlifyBlobsStore } = require('./lib/store-netlify.js');
 const STATS = require('./lib/stats.js');
 const EXPORTERS = require('./lib/exporters.js');
 const { Auth, RateLimiter } = require('./lib/auth.js');
@@ -36,17 +37,20 @@ const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
 const PORT = Number(process.env.PORT) || 3000;
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
-// 持久化存储优先级：WorkBuddy Cloud Service > CloudBase PostgreSQL > 本地文件
+// 持久化存储优先级：显式 Netlify Blobs 模式 > WorkBuddy Cloud Service > CloudBase PostgreSQL > 本地文件
 const USE_WB = !!(process.env.SURVEY_WB_ENDPOINT && process.env.SURVEY_WB_KEY);
 const USE_PG = !USE_WB && !!(process.env.SURVEY_PG_URL && process.env.SURVEY_PG_KEY);
-let store = USE_WB
+const USE_BLOBS = process.env.SURVEY_STORE === 'netlify-blobs';
+let store = USE_BLOBS
+  ? new NetlifyBlobsStore(DATA_DIR)
+  : USE_WB
   ? new WorkbuddyCloudStore(process.env.SURVEY_WB_ENDPOINT, process.env.SURVEY_WB_KEY, DATA_DIR)
   : USE_PG
     ? new PgStore(process.env.SURVEY_PG_URL, process.env.SURVEY_PG_KEY, DATA_DIR)
     : new Store(DATA_DIR);
 // v1.2：EdgeOne Makers KV 存储（云函数入口通过 setStore 注入）
 function setStore(s) { store = s; }
-const auth = new Auth(DATA_DIR, (USE_WB || USE_PG) ? {
+const auth = new Auth(DATA_DIR, (USE_BLOBS || USE_WB || USE_PG) ? {
   remote: {
     getAdmin: () => store.getSetting('admin'),
     setAdmin: (cfg) => store.setSetting('admin', cfg)
@@ -645,7 +649,7 @@ function initApp() {
 if (require.main === module) {
   initApp().then(() => {
     server.listen(PORT, '0.0.0.0', () => {
-      console.log(`[ai-survey] 服务已启动: http://localhost:${PORT}  存储: ${USE_WB ? 'WorkBuddy Cloud' : USE_PG ? 'CloudBase PostgreSQL' : '本地文件'}  已加载答卷: ${store.all().length}`);
+      console.log(`[ai-survey] 服务已启动: http://localhost:${PORT}  存储: ${USE_BLOBS ? 'Netlify Blobs' : USE_WB ? 'WorkBuddy Cloud' : USE_PG ? 'CloudBase PostgreSQL' : '本地文件'}  已加载答卷: ${store.all().length}`);
     });
   }).catch((e) => {
     console.error('[ai-survey] 数据存储初始化失败:', e.message);
